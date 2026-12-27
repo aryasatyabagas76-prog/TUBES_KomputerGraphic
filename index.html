@@ -15,11 +15,11 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="js/objek.js">
 </head>
 <body>
 <script type="module">
   import * as THREE from 'three';
+  import { buatLantai, buatDinding } from './js/objek.js';
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1e1e1e);
@@ -30,20 +30,17 @@
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
 
-  // Sementara: kubus uji agar kelihatan scene sudah jalan
-  const uji = new THREE.Mesh(
-    new THREE.BoxGeometry(2, 2, 2),
-    new THREE.MeshStandardMaterial({ color: 0x3399ff })
-  );
-  uji.position.y = 1;
-  scene.add(uji);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  const matahari = new THREE.DirectionalLight(0xffffff, 1);
+  matahari.position.set(5, 12, 8);
+  matahari.castShadow = true;
+  scene.add(matahari);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-  const cahaya = new THREE.DirectionalLight(0xffffff, 1);
-  cahaya.position.set(5, 10, 7);
-  scene.add(cahaya);
+  scene.add(buatLantai());
+  scene.add(buatDinding());
 
   window.addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
