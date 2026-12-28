@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perpustakaan Mini</title>
   <style>
-    body { margin: 0; overflow: hidden; }
+    body { margin: 0; overflow: hidden; font-family: sans-serif; }
+    #panel {
+      position: absolute; top: 12px; left: 12px;
+      display: flex; gap: 8px;
+    }
+    #panel button {
+      padding: 8px 14px; border: none; border-radius: 6px;
+      background: #ffffffdd; color: #222; font-size: 14px; cursor: pointer;
+    }
+    #panel button:hover { background: #ffffff; }
   </style>
   <script type="importmap">
   {
@@ -17,6 +26,11 @@
   </script>
 </head>
 <body>
+<div id="panel">
+  <button id="btn-depan">Tampak Depan</button>
+  <button id="btn-atas">Tampak Atas</button>
+</div>
+
 <script type="module">
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -33,7 +47,6 @@
   renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
 
-  // Kontrol kamera: putar dengan drag, zoom dengan scroll
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 2, 0);
   controls.enableDamping = true;
@@ -50,6 +63,20 @@
   scene.add(buatLantai());
   scene.add(buatDinding());
 
+  // Sudut pandang tetap: posisi kamera dan titik tujuan
+  const sudut = {
+    depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },
+    atas:  { posisi: new THREE.Vector3(0, 25, 0.01), target: new THREE.Vector3(0, 0, 0) },
+  };
+  let tujuan = null;
+
+  function pindahKe(nama) {
+    tujuan = sudut[nama];
+  }
+
+  document.getElementById('btn-depan').addEventListener('click', () => pindahKe('depan'));
+  document.getElementById('btn-atas').addEventListener('click', () => pindahKe('atas'));
+
   window.addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
@@ -58,6 +85,16 @@
 
   function animate() {
     requestAnimationFrame(animate);
+
+    if (tujuan) {
+      camera.position.lerp(tujuan.posisi, 0.08);
+      controls.target.lerp(tujuan.target, 0.08);
+      if (camera.position.distanceTo(tujuan.posisi) < 0.01 &&
+          controls.target.distanceTo(tujuan.target) < 0.01) {
+        tujuan = null;
+      }
+    }
+
     controls.update();
     renderer.render(scene, camera);
   }
