@@ -34,7 +34,7 @@
 <script type="module">
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-  import { buatLantai, buatDinding, buatRakBuku } from './js/objek.js';
+  import { buatLantai, buatDinding, buatRakBuku, buatMejaBaca } from './js/objek.js';
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1e1e1e);
@@ -63,21 +63,8 @@
   scene.add(buatLantai());
   scene.add(buatDinding());
   scene.add(buatRakBuku());
+  scene.add(buatMejaBaca());
 
-  const sudut = {
-    depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },
-    atas:  { posisi: new THREE.Vector3(0, 25, 0.01), target: new THREE.Vector3(0, 0, 0) },
-  };
-  let tujuan = null;
-
-  function pindahKe(nama) {
-    tujuan = sudut[nama];
-  }
-
-  document.getElementById('btn-depan').addEventListener('click', () => pindahKe('depan'));
-  document.getElementById('btn-atas').addEventListener('click', () => pindahKe('atas'));
-
-  // Sudut pandang tetap: posisi kamera dan titik tujuan
   const sudut = {
     depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },
     atas:  { posisi: new THREE.Vector3(0, 25, 0.01), target: new THREE.Vector3(0, 0, 0) },

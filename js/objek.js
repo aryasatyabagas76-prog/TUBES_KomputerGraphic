@@ -2,6 +2,44 @@ import * as THREE from 'three';
 
 const PUTIH = 0xf7f4ee;
 const ABU_TERANG = 0xd9d4c7;
+const KAYU_TERANG = 0xc9a77c;
+const ABU_TUA = 0x424242;
+const TEAL = 0x2a9d8f;
+const CORAL = 0xe76f51;
+const MUSTARD = 0xe9c46a;
+const BIRU = 0x457b9d;
+
+function buatKursi(x, z, rotasiY, warna) {
+  const kursi = new THREE.Group();
+  kursi.name = 'Kursi';
+
+  kursi.add(buatKotak(0.6, 0.08, 0.6, warna, 0, 0.5, 0));      // dudukan
+  kursi.add(buatKotak(0.6, 0.7, 0.08, warna, 0, 0.9, -0.26));  // sandaran
+  [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].forEach(([kx, kz]) => {
+    kursi.add(buatKotak(0.07, 0.5, 0.07, ABU_TUA, kx, 0.25, kz)); // kaki
+  });
+
+  kursi.position.set(x, 0, z);
+  kursi.rotation.y = rotasiY;
+  return kursi;
+}
+
+export function buatMejaBaca() {
+  const grup = new THREE.Group();
+  grup.name = 'Meja Baca';
+
+  grup.add(buatKotak(2.4, 0.1, 1.2, KAYU_TERANG, 0, 1.0, 0)); // permukaan
+  [[-1.1, -0.5], [1.1, -0.5], [-1.1, 0.5], [1.1, 0.5]].forEach(([x, z]) => {
+    grup.add(buatKotak(0.1, 1, 0.1, ABU_TUA, x, 0.5, z)); // kaki
+  });
+
+  grup.add(buatKursi(0, 1.2, 0, CORAL));
+  grup.add(buatKursi(-1.7, 0, Math.PI / 2, TEAL));
+  grup.add(buatKursi(1.7, 0, -Math.PI / 2, MUSTARD));
+  grup.add(buatKursi(0, -1.2, Math.PI, BIRU));
+
+  return grup;
+}
 
 function buatKotak(w, h, d, warna, x, y, z) {
   const mesh = new THREE.Mesh(
@@ -39,7 +77,6 @@ export function buatDinding() {
 const KAYU = 0x8d6e4f;
 const PALET_BUKU = [0xecf0f1, 0x2a9d8f, 0xe76f51, 0x457b9d, 0xe9c46a, 0xf4a6b8, 0x34495e, 0xffffff];
 
-// Angka acak dengan seed supaya susunan buku sama setiap kali halaman dibuka
 function acakDenganSeed(seed) {
   let s = seed;
   return () => {
@@ -77,5 +114,3 @@ export function buatRakBuku() {
   grup.position.set(-7, 0, -9.5);
   return grup;
 }
-
-itu tambahin di objek.js
