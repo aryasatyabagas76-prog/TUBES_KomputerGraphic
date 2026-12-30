@@ -2,6 +2,99 @@ import * as THREE from 'three';
 
 const PUTIH = 0xf7f4ee;
 const ABU_TERANG = 0xd9d4c7;
+const HIJAU = 0x2e7d32;
+const HIJAU_TERANG = 0x66bb6a;
+
+export function buatLampuMeja() {
+  const grup = new THREE.Group();
+  grup.name = 'Lampu Meja';
+
+  const dasar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.15, 0.18, 0.05, 24),
+    new THREE.MeshStandardMaterial({ color: ABU_TUA })
+  );
+  const tiang = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.02, 0.4, 12),
+    new THREE.MeshStandardMaterial({ color: ABU_TUA })
+  );
+  tiang.position.y = 0.22;
+
+  const kap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.18, 0.2, 24, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: PUTIH,
+      emissive: 0xfff3c4,
+      emissiveIntensity: 0.6,
+      side: THREE.DoubleSide,
+    })
+  );
+  kap.position.y = 0.5;
+
+  grup.add(dasar, tiang, kap);
+  grup.position.set(0.8, 1.05, 0.2); // di atas permukaan meja baca
+  return grup;
+}
+
+export function buatTanaman() {
+  const grup = new THREE.Group();
+  grup.name = 'Tanaman';
+
+  const pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.22, 0.5, 24),
+    new THREE.MeshStandardMaterial({ color: CORAL })
+  );
+  pot.position.y = 0.25;
+
+  const daun = new THREE.Mesh(
+    new THREE.SphereGeometry(0.4, 16, 12),
+    new THREE.MeshStandardMaterial({ color: HIJAU })
+  );
+  daun.position.y = 0.9;
+  daun.scale.set(1, 1.3, 1);
+
+  grup.add(pot, daun);
+  grup.position.set(-9, 0, 7);
+  return grup;
+}
+
+export function buatTanaman2() {
+  const grup = new THREE.Group();
+  grup.name = 'Tanaman 2';
+
+  const pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.3, 0.6, 24),
+    new THREE.MeshStandardMaterial({ color: BIRU })
+  );
+  pot.position.y = 0.3;
+
+  const batang = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04, 0.04, 1.2, 8),
+    new THREE.MeshStandardMaterial({ color: 0x5d4037 })
+  );
+  batang.position.y = 1.2;
+
+  const daunUtama = new THREE.Mesh(
+    new THREE.SphereGeometry(0.35, 16, 12),
+    new THREE.MeshStandardMaterial({ color: HIJAU_TERANG })
+  );
+  daunUtama.position.y = 1.9;
+
+  const daunKiri = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25, 16, 12),
+    new THREE.MeshStandardMaterial({ color: HIJAU })
+  );
+  daunKiri.position.set(0.3, 1.5, 0.1);
+
+  const daunKanan = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25, 16, 12),
+    new THREE.MeshStandardMaterial({ color: HIJAU })
+  );
+  daunKanan.position.set(-0.3, 1.4, -0.1);
+
+  grup.add(pot, batang, daunUtama, daunKiri, daunKanan);
+  grup.position.set(9, 0, 7);
+  return grup;
+}
 
 function buatKotak(w, h, d, warna, x, y, z) {
   const mesh = new THREE.Mesh(
@@ -77,5 +170,3 @@ export function buatRakBuku() {
   grup.position.set(-7, 0, -9.5);
   return grup;
 }
-
-itu tambahin di objek.js
