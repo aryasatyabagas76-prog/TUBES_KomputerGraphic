@@ -14,12 +14,17 @@
       padding: 8px 12px; border: none; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px; cursor: pointer;
     }
+<<<<<<< HEAD
     #panel button:hover, #kontrol button:hover { background: #ffffff; }
+=======
+    #panel button:hover { background: #ffffff; }
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     #info {
       position: absolute; top: 12px; right: 12px;
       padding: 8px 14px; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px;
     }
+<<<<<<< HEAD
     #kontrol {
       position: absolute; bottom: 12px; right: 12px;
       padding: 10px; border-radius: 8px; background: #ffffffdd;
@@ -27,6 +32,8 @@
     }
     #kontrol .judul { font-size: 13px; color: #444; font-weight: bold; }
     #kontrol .baris { display: flex; gap: 6px; flex-wrap: wrap; }
+=======
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   </style>
   <script type="importmap">
   {
@@ -43,6 +50,7 @@
   <button id="btn-atas">Tampak Atas</button>
 </div>
 <div id="info">Klik benda untuk memilih</div>
+<<<<<<< HEAD
 
 <div id="kontrol">
   <div class="judul">Pindah</div>
@@ -68,6 +76,8 @@
     <button data-aksi="reset">Reset posisi</button>
   </div>
 </div>
+=======
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
 
 <script type="module">
   import * as THREE from 'three';
@@ -104,6 +114,10 @@
   scene.add(buatLantai());
   scene.add(buatDinding());
 
+<<<<<<< HEAD
+=======
+  // Benda yang bisa dipilih dengan klik
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   const rak = buatRakBuku();
   const mejaBaca = buatMejaBaca();
   const lampu = buatLampuMeja();
@@ -117,12 +131,16 @@
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   const info = document.getElementById('info');
+<<<<<<< HEAD
   const kontrol = document.getElementById('kontrol');
   let terpilih = null;
+=======
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   let kotakSorot = null;
 
   function pilih(obj) {
     hapusPilihan();
+<<<<<<< HEAD
     terpilih = obj;
 
     // Simpan kondisi awal sekali saja, dipakai oleh tombol reset
@@ -137,6 +155,10 @@
     kotakSorot = new THREE.BoxHelper(obj, 0xffd54f);
     scene.add(kotakSorot);
     kontrol.style.display = 'flex';
+=======
+    kotakSorot = new THREE.BoxHelper(obj, 0xffd54f);
+    scene.add(kotakSorot);
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     info.textContent = 'Dipilih: ' + obj.name;
   }
 
@@ -147,8 +169,11 @@
       kotakSorot.material.dispose();
       kotakSorot = null;
     }
+<<<<<<< HEAD
     terpilih = null;
     kontrol.style.display = 'none';
+=======
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     info.textContent = 'Klik benda untuk memilih';
   }
 
@@ -172,6 +197,10 @@
       return;
     }
 
+<<<<<<< HEAD
+=======
+    // Naik ke induk sampai ketemu benda utama, misalnya klik kursi akan memilih Meja Baca
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     let obj = hasil[0].object;
     while (obj && !daftarPilih.includes(obj)) {
       obj = obj.parent;
@@ -179,6 +208,7 @@
     if (obj) pilih(obj);
   });
 
+<<<<<<< HEAD
   // Transformasi benda yang sedang dipilih
   const LANGKAH = 0.5;
   const PUTAR = Math.PI / 12;
@@ -219,6 +249,8 @@
     });
   });
 
+=======
+>>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   // Sudut pandang tetap
   const sudut = {
     depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },

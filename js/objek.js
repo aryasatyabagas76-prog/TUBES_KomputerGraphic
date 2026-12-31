@@ -85,18 +85,18 @@ export function buatRakBuku() {
   return grup;
 }
 
-function buatKursi(x, z, rotasiY, warna) {
+function buatKursi(x, z, warna) {
   const kursi = new THREE.Group();
   kursi.name = 'Kursi';
 
-  kursi.add(buatKotak(0.6, 0.08, 0.6, warna, 0, 0.5, 0));
-  kursi.add(buatKotak(0.6, 0.7, 0.08, warna, 0, 0.9, -0.26));
+  kursi.add(buatKotak(0.6, 0.08, 0.6, warna, 0, 0.5, 0));       // dudukan
+  kursi.add(buatKotak(0.6, 0.7, 0.08, warna, 0, 0.9, -0.26));   // sandaran (sisi -z, menjauhi meja)
   [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].forEach(([kx, kz]) => {
-    kursi.add(buatKotak(0.07, 0.5, 0.07, ABU_TUA, kx, 0.25, kz));
+    kursi.add(buatKotak(0.07, 0.5, 0.07, ABU_TUA, kx, 0.25, kz)); // kaki
   });
 
   kursi.position.set(x, 0, z);
-  kursi.rotation.y = rotasiY;
+  kursi.lookAt(0, 0, 0);
   return kursi;
 }
 
@@ -109,10 +109,10 @@ export function buatMejaBaca() {
     grup.add(buatKotak(0.1, 1, 0.1, ABU_TUA, x, 0.5, z));
   });
 
-  grup.add(buatKursi(0, 1.2, 0, CORAL));
-  grup.add(buatKursi(-1.7, 0, Math.PI / 2, TEAL));
-  grup.add(buatKursi(1.7, 0, -Math.PI / 2, MUSTARD));
-  grup.add(buatKursi(0, -1.2, Math.PI, BIRU));
+  grup.add(buatKursi(0, 1.2, CORAL));
+  grup.add(buatKursi(-1.7, 0, TEAL));
+  grup.add(buatKursi(1.7, 0, MUSTARD));
+  grup.add(buatKursi(0, -1.2, BIRU));
 
   return grup;
 }
