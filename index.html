@@ -8,17 +8,24 @@
     body { margin: 0; overflow: hidden; font-family: sans-serif; }
     #panel {
       position: absolute; top: 12px; left: 12px;
-      display: flex; gap: 8px;
+      display: flex; gap: 8px; flex-wrap: wrap; max-width: 60vw;
     }
     #panel button, #kontrol button {
       padding: 8px 12px; border: none; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px; cursor: pointer;
     }
     #panel button:hover, #kontrol button:hover { background: #ffffff; }
+    #panel button.aktif { background: #2a9d8f; color: #fff; }
     #info {
       position: absolute; top: 12px; right: 12px;
       padding: 8px 14px; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px;
+    }
+    #hint {
+      position: absolute; top: 60px; left: 12px;
+      padding: 6px 10px; border-radius: 6px;
+      background: #000000aa; color: #fff; font-size: 13px;
+      display: none;
     }
     #kontrol {
       position: absolute; bottom: 12px; right: 12px;
@@ -50,7 +57,11 @@
 <div id="panel">
   <button id="btn-depan">Tampak Depan</button>
   <button id="btn-atas">Tampak Atas</button>
+  <button id="btn-bebas">Jelajah Bebas</button>
+  <button id="btn-lampu">Lampu: Nyala</button>
+  <button id="btn-mode">Mode Malam</button>
 </div>
+<div id="hint">W/A/S/D untuk jalan, Q/E naik dan turun, drag untuk melihat sekeliling</div>
 <div id="info">Klik benda untuk memilih</div>
 
 <div id="cahaya">
@@ -94,11 +105,15 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import {
     buatLantai, buatDinding, buatRakBuku, buatMejaBaca,
-    buatLampuMeja, buatTanaman, buatTanaman2,
+    buatLampuMeja, buatTanaman, buatTanaman2, buatBingkaiFoto,
+    buatJendela, buatAC, buatPapanTulis, buatMejaPetugas,
+    buatSofa, buatKarpet, buatPouf, buatLampuLantai,
+    buatLampuDinding, buatPoster, buatBingkaiLukisan, buatJam,
+    buatPapanNama,
   } from './js/objek.js';
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1e1e1e);
+  scene.background = new THREE.Color(0x87ceeb);
 
   const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1000);
   camera.position.set(0, 8, 16);
@@ -115,7 +130,11 @@
   controls.maxDistance = 35;
   controls.update();
 
-  // Cahaya: ambient dan directional, keduanya diatur oleh panel cahaya
+  // Begitu pengguna mulai drag atau scroll, animasi sudut pandang dibatalkan
+  controls.addEventListener('start', () => {
+    tujuan = null;
+  });
+
   const cahayaSekitar = new THREE.AmbientLight(0xffffff, 0.45);
   scene.add(cahayaSekitar);
 
@@ -128,24 +147,30 @@
   const nilaiIntensitas = document.getElementById('nilai-intensitas');
   const inputWarna = document.getElementById('warna-cahaya');
 
-  // Intensitas ambient dibuat setengah dari lampu utama supaya tetap seimbang
-  function terapkanCahaya() {
+  function terapkanIntensitas() {
     const k = parseFloat(inputIntensitas.value);
     matahari.intensity = k;
     cahayaSekitar.intensity = k * 0.45;
     nilaiIntensitas.textContent = k.toFixed(2);
   }
 
-  inputIntensitas.addEventListener('input', terapkanCahaya);
-
-  inputWarna.addEventListener('input', () => {
+  function terapkanWarna() {
     const warna = new THREE.Color(inputWarna.value);
     matahari.color.copy(warna);
     cahayaSekitar.color.copy(warna);
-  });
+  }
+
+  inputIntensitas.addEventListener('input', terapkanIntensitas);
+  inputWarna.addEventListener('input', terapkanWarna);
 
   scene.add(buatLantai());
   scene.add(buatDinding());
+
+  // Dua foto berdampingan di dinding belakang, dengan papan nama di bawahnya
+  scene.add(buatBingkaiFoto('assets/foto1.jpeg', -0.3, 2.4, -9.8));
+  scene.add(buatBingkaiFoto('assets/foto2.jpeg', 1.1, 2.4, -9.8));
+  scene.add(buatPapanNama('Bagas Aryasatya', -0.3, 1.4, -9.8));
+  scene.add(buatPapanNama('M.Bintang Muzaky', 1.1, 1.4, -9.8));
 
   const rak = buatRakBuku();
   const mejaBaca = buatMejaBaca();
@@ -155,6 +180,171 @@
   const daftarPilih = [rak, mejaBaca, lampu, tanaman1, tanaman2];
 
   daftarPilih.forEach((obj) => scene.add(obj));
+
+  const lampuPetugas = buatLampuMeja();
+  lampuPetugas.position.set(3.4, 0.94, -8.6);
+
+  const lampuLantai = buatLampuLantai();
+  const lampuDinding = buatLampuDinding();
+
+    const mejaPetugas = buatMejaPetugas();
+  mejaPetugas.position.set(0.4, 0, -8.6); // tepat di bawah kedua bingkai foto
+
+
+  const tambahan = [
+    buatJendela(),
+    buatAC(),
+    buatPapanTulis(),
+    buatMejaPetugas(),
+    lampuPetugas,
+    buatSofa(),
+    buatKarpet(),
+    buatPouf(4.5, 6, 0xf4a6b8),
+    buatPouf(6, 7.5, 0xe9c46a),
+    lampuLantai,
+    lampuDinding,
+    buatPoster(-3.5, 1.9, 0x2a9d8f),
+    buatPoster(-1.8, 1.9, 0xe76f51),
+    buatJam(),
+    buatBingkaiLukisan(6.8, 2.4, 0x457b9d),
+  ];
+  tambahan.forEach((obj) => scene.add(obj));
+  daftarPilih.push(...tambahan);
+
+  // Bohlam (bagian kap) dari keempat lampu, dipakai untuk efek menyala
+  const daftarKap = [
+    lampu.children[2],
+    lampuPetugas.children[2],
+    lampuLantai.children[2],
+    lampuDinding.children[1],
+  ];
+
+  // Sumber cahaya sungguhan di setiap lampu
+  function buatTitikCahaya(x, y, z) {
+    const titik = new THREE.PointLight(0xfff3c4, 0, 8, 2);
+    titik.position.set(x, y, z);
+    scene.add(titik);
+    return titik;
+  }
+
+  // Titik cahaya ditempel ke masing-masing lampu, jadi ikut bergerak saat lampu dipindah
+  function buatTitikCahayaDiLampu(lampuInduk, x, y, z) {
+    const titik = new THREE.PointLight(0xfff3c4, 0, 8, 2);
+    titik.position.set(x, y, z); // posisi relatif terhadap lampu
+    lampuInduk.add(titik);
+    return titik;
+  }
+
+  const daftarTitik = [
+    buatTitikCahayaDiLampu(lampu, 0, 0.5, 0),
+    buatTitikCahayaDiLampu(lampuPetugas, 0, 0.5, 0),
+    buatTitikCahayaDiLampu(lampuLantai, 0, 2.7, 0),
+    buatTitikCahayaDiLampu(lampuDinding, 0.3, 0, 0),
+  ];
+
+  let lampuNyala = true;
+  let modeMalam = false;
+
+  const btnLampu = document.getElementById('btn-lampu');
+  const btnMode = document.getElementById('btn-mode');
+
+  function terapkanLampu() {
+    const intensitasTitik = lampuNyala ? 2 : 0;
+    daftarTitik.forEach((titik) => { titik.intensity = intensitasTitik; });
+
+    let emisi = 0.05;
+    if (lampuNyala) emisi = modeMalam ? 1.5 : 0.6;
+    daftarKap.forEach((kap) => { kap.material.emissiveIntensity = emisi; });
+
+    btnLampu.textContent = lampuNyala ? 'Lampu: Nyala' : 'Lampu: Mati';
+    btnLampu.classList.toggle('aktif', lampuNyala);
+  }
+
+  btnLampu.addEventListener('click', () => {
+    lampuNyala = !lampuNyala;
+    terapkanLampu();
+  });
+
+  const MODE = {
+    siang: {
+      latar: 0x87ceeb,
+      intensitas: 1.0,
+      warna: '#fff8e7',
+      label: 'Mode Malam',
+    },
+    malam: {
+      latar: 0x0b1026,
+      intensitas: 0.3,
+      warna: '#9db4ff',
+      label: 'Mode Siang',
+    },
+  };
+
+  function terapkanMode(nama) {
+    const m = MODE[nama];
+    scene.background.set(m.latar);
+    inputIntensitas.value = m.intensitas;
+    inputWarna.value = m.warna;
+    terapkanIntensitas();
+    terapkanWarna();
+    terapkanLampu();
+    btnMode.textContent = m.label;
+  }
+
+  btnMode.addEventListener('click', () => {
+    modeMalam = !modeMalam;
+    terapkanMode(modeMalam ? 'malam' : 'siang');
+  });
+
+  // Jelajah bebas
+  const btnBebas = document.getElementById('btn-bebas');
+  const hint = document.getElementById('hint');
+  let bebas = false;
+  const tombolDitekan = new Set();
+
+  function aturBebas(nilai) {
+    bebas = nilai;
+    tujuan = null;
+    btnBebas.textContent = bebas ? 'Kunci Sudut' : 'Jelajah Bebas';
+    btnBebas.classList.toggle('aktif', bebas);
+    hint.style.display = bebas ? 'block' : 'none';
+  }
+
+  btnBebas.addEventListener('click', () => aturBebas(!bebas));
+
+  window.addEventListener('keydown', (e) => {
+    tombolDitekan.add(e.key.toLowerCase());
+  });
+  window.addEventListener('keyup', (e) => {
+    tombolDitekan.delete(e.key.toLowerCase());
+  });
+  window.addEventListener('blur', () => tombolDitekan.clear());
+
+  function gerakBebas() {
+    const KECEPATAN = 0.15;
+
+    const depan = new THREE.Vector3();
+    camera.getWorldDirection(depan);
+    depan.y = 0;
+    if (depan.lengthSq() < 1e-6) return;
+    depan.normalize();
+
+    const kanan = new THREE.Vector3().crossVectors(depan, new THREE.Vector3(0, 1, 0));
+
+    const gerak = new THREE.Vector3();
+    if (tombolDitekan.has('w')) gerak.add(depan);
+    if (tombolDitekan.has('s')) gerak.sub(depan);
+    if (tombolDitekan.has('d')) gerak.add(kanan);
+    if (tombolDitekan.has('a')) gerak.sub(kanan);
+    if (tombolDitekan.has('e')) gerak.y += 1;
+    if (tombolDitekan.has('q')) gerak.y -= 1;
+
+    if (gerak.lengthSq() > 0) {
+      gerak.normalize().multiplyScalar(KECEPATAN);
+      camera.position.add(gerak);
+      controls.target.add(gerak);
+    }
+  }
 
   // Pemilihan benda
   const raycaster = new THREE.Raycaster();
@@ -266,6 +456,7 @@
   let tujuan = null;
 
   function pindahKe(nama) {
+    if (bebas) aturBebas(false);
     tujuan = sudut[nama];
   }
 
@@ -278,6 +469,8 @@
     renderer.setSize(innerWidth, innerHeight);
   });
 
+  terapkanMode('siang');
+
   function animate() {
     requestAnimationFrame(animate);
 
@@ -289,6 +482,8 @@
         tujuan = null;
       }
     }
+
+    if (bebas) gerakBebas();
 
     if (kotakSorot) kotakSorot.update();
 
