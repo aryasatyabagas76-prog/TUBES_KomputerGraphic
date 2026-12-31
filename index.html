@@ -10,11 +10,23 @@
       position: absolute; top: 12px; left: 12px;
       display: flex; gap: 8px;
     }
-    #panel button {
-      padding: 8px 14px; border: none; border-radius: 6px;
+    #panel button, #kontrol button {
+      padding: 8px 12px; border: none; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px; cursor: pointer;
     }
-    #panel button:hover { background: #ffffff; }
+    #panel button:hover, #kontrol button:hover { background: #ffffff; }
+    #info {
+      position: absolute; top: 12px; right: 12px;
+      padding: 8px 14px; border-radius: 6px;
+      background: #ffffffdd; color: #222; font-size: 14px;
+    }
+    #kontrol {
+      position: absolute; bottom: 12px; right: 12px;
+      padding: 10px; border-radius: 8px; background: #ffffffdd;
+      display: none; flex-direction: column; gap: 8px; width: 260px;
+    }
+    #kontrol .judul { font-size: 13px; color: #444; font-weight: bold; }
+    #kontrol .baris { display: flex; gap: 6px; flex-wrap: wrap; }
   </style>
   <script type="importmap">
   {
@@ -30,6 +42,32 @@
   <button id="btn-depan">Tampak Depan</button>
   <button id="btn-atas">Tampak Atas</button>
 </div>
+<div id="info">Klik benda untuk memilih</div>
+
+<div id="kontrol">
+  <div class="judul">Pindah</div>
+  <div class="baris">
+    <button data-aksi="kiri">← Kiri</button>
+    <button data-aksi="kanan">Kanan →</button>
+    <button data-aksi="ke-depan">Ke depan</button>
+    <button data-aksi="ke-belakang">Ke belakang</button>
+    <button data-aksi="naik">Naik</button>
+    <button data-aksi="turun">Turun</button>
+  </div>
+  <div class="judul">Putar</div>
+  <div class="baris">
+    <button data-aksi="putar-kiri">↺ Putar kiri</button>
+    <button data-aksi="putar-kanan">Putar kanan ↻</button>
+  </div>
+  <div class="judul">Skala</div>
+  <div class="baris">
+    <button data-aksi="besar">Perbesar</button>
+    <button data-aksi="kecil">Perkecil</button>
+  </div>
+  <div class="baris">
+    <button data-aksi="reset">Reset posisi</button>
+  </div>
+</div>
 
 <script type="module">
   import * as THREE from 'three';
@@ -38,6 +76,7 @@
     buatLantai, buatDinding, buatRakBuku, buatMejaBaca,
     buatLampuMeja, buatTanaman, buatTanaman2,
   } from './js/objek.js';
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1e1e1e);
 
@@ -64,12 +103,123 @@
 
   scene.add(buatLantai());
   scene.add(buatDinding());
-  scene.add(buatRakBuku());
-  scene.add(buatMejaBaca());
-  scene.add(buatLampuMeja());
-  scene.add(buatTanaman());
-  scene.add(buatTanaman2());
 
+  const rak = buatRakBuku();
+  const mejaBaca = buatMejaBaca();
+  const lampu = buatLampuMeja();
+  const tanaman1 = buatTanaman();
+  const tanaman2 = buatTanaman2();
+  const daftarPilih = [rak, mejaBaca, lampu, tanaman1, tanaman2];
+
+  daftarPilih.forEach((obj) => scene.add(obj));
+
+  // Pemilihan benda
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const info = document.getElementById('info');
+  const kontrol = document.getElementById('kontrol');
+  let terpilih = null;
+  let kotakSorot = null;
+
+  function pilih(obj) {
+    hapusPilihan();
+    terpilih = obj;
+
+    // Simpan kondisi awal sekali saja, dipakai oleh tombol reset
+    if (!obj.userData.awal) {
+      obj.userData.awal = {
+        posisi: obj.position.clone(),
+        rotasi: obj.rotation.clone(),
+        skala: obj.scale.clone(),
+      };
+    }
+
+    kotakSorot = new THREE.BoxHelper(obj, 0xffd54f);
+    scene.add(kotakSorot);
+    kontrol.style.display = 'flex';
+    info.textContent = 'Dipilih: ' + obj.name;
+  }
+
+  function hapusPilihan() {
+    if (kotakSorot) {
+      scene.remove(kotakSorot);
+      kotakSorot.geometry.dispose();
+      kotakSorot.material.dispose();
+      kotakSorot = null;
+    }
+    terpilih = null;
+    kontrol.style.display = 'none';
+    info.textContent = 'Klik benda untuk memilih';
+  }
+
+  // Dibedakan dari drag: kalau mouse bergeser lebih dari 5 px, berarti sedang memutar kamera
+  let mulaiX = 0, mulaiY = 0;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    mulaiX = e.clientX;
+    mulaiY = e.clientY;
+  });
+
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - mulaiX, e.clientY - mulaiY) > 5) return;
+
+    mouse.x = (e.clientX / innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+
+    const hasil = raycaster.intersectObjects(daftarPilih, true);
+    if (hasil.length === 0) {
+      hapusPilihan();
+      return;
+    }
+
+    let obj = hasil[0].object;
+    while (obj && !daftarPilih.includes(obj)) {
+      obj = obj.parent;
+    }
+    if (obj) pilih(obj);
+  });
+
+  // Transformasi benda yang sedang dipilih
+  const LANGKAH = 0.5;
+  const PUTAR = Math.PI / 12;
+  const FAKTOR_SKALA = 1.1;
+  const SKALA_MIN = 0.3;
+  const SKALA_MAX = 3;
+
+  function ubahSkala(obj, faktor) {
+    const baru = obj.scale.x * faktor;
+    if (baru >= SKALA_MIN && baru <= SKALA_MAX) {
+      obj.scale.multiplyScalar(faktor);
+    }
+  }
+
+  const aksiBenda = {
+    'kiri':          (o) => { o.position.x -= LANGKAH; },
+    'kanan':         (o) => { o.position.x += LANGKAH; },
+    'ke-depan':      (o) => { o.position.z += LANGKAH; },
+    'ke-belakang':   (o) => { o.position.z -= LANGKAH; },
+    'naik':          (o) => { o.position.y += LANGKAH; },
+    'turun':         (o) => { o.position.y = Math.max(0, o.position.y - LANGKAH); },
+    'putar-kiri':    (o) => { o.rotation.y += PUTAR; },
+    'putar-kanan':   (o) => { o.rotation.y -= PUTAR; },
+    'besar':         (o) => ubahSkala(o, FAKTOR_SKALA),
+    'kecil':         (o) => ubahSkala(o, 1 / FAKTOR_SKALA),
+    'reset': (o) => {
+      const awal = o.userData.awal;
+      o.position.copy(awal.posisi);
+      o.rotation.copy(awal.rotasi);
+      o.scale.copy(awal.skala);
+    },
+  };
+
+  document.querySelectorAll('#kontrol button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!terpilih) return;
+      aksiBenda[btn.dataset.aksi](terpilih);
+    });
+  });
+
+  // Sudut pandang tetap
   const sudut = {
     depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },
     atas:  { posisi: new THREE.Vector3(0, 25, 0.01), target: new THREE.Vector3(0, 0, 0) },
@@ -100,6 +250,9 @@
         tujuan = null;
       }
     }
+
+    // Kotak sorot ikut bergerak saat benda dipindah, diputar, atau diskalakan
+    if (kotakSorot) kotakSorot.update();
 
     controls.update();
     renderer.render(scene, camera);
