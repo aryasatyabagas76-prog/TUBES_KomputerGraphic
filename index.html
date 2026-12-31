@@ -14,17 +14,12 @@
       padding: 8px 12px; border: none; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px; cursor: pointer;
     }
-<<<<<<< HEAD
     #panel button:hover, #kontrol button:hover { background: #ffffff; }
-=======
-    #panel button:hover { background: #ffffff; }
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     #info {
       position: absolute; top: 12px; right: 12px;
       padding: 8px 14px; border-radius: 6px;
       background: #ffffffdd; color: #222; font-size: 14px;
     }
-<<<<<<< HEAD
     #kontrol {
       position: absolute; bottom: 12px; right: 12px;
       padding: 10px; border-radius: 8px; background: #ffffffdd;
@@ -32,8 +27,15 @@
     }
     #kontrol .judul { font-size: 13px; color: #444; font-weight: bold; }
     #kontrol .baris { display: flex; gap: 6px; flex-wrap: wrap; }
-=======
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
+    #cahaya {
+      position: absolute; bottom: 12px; left: 12px;
+      padding: 10px 14px; border-radius: 8px; background: #ffffffdd;
+      color: #222; font-size: 14px; display: flex; flex-direction: column; gap: 8px; width: 240px;
+    }
+    #cahaya label { display: flex; flex-direction: column; gap: 4px; }
+    #cahaya .nilai { color: #555; font-size: 12px; }
+    #cahaya input[type="range"] { width: 100%; }
+    #cahaya input[type="color"] { width: 100%; height: 32px; border: none; background: none; cursor: pointer; }
   </style>
   <script type="importmap">
   {
@@ -50,7 +52,17 @@
   <button id="btn-atas">Tampak Atas</button>
 </div>
 <div id="info">Klik benda untuk memilih</div>
-<<<<<<< HEAD
+
+<div id="cahaya">
+  <label>
+    Intensitas cahaya <span class="nilai" id="nilai-intensitas">1.00</span>
+    <input type="range" id="intensitas" min="0" max="2" step="0.05" value="1">
+  </label>
+  <label>
+    Warna cahaya
+    <input type="color" id="warna-cahaya" value="#ffffff">
+  </label>
+</div>
 
 <div id="kontrol">
   <div class="judul">Pindah</div>
@@ -76,8 +88,6 @@
     <button data-aksi="reset">Reset posisi</button>
   </div>
 </div>
-=======
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
 
 <script type="module">
   import * as THREE from 'three';
@@ -105,19 +115,38 @@
   controls.maxDistance = 35;
   controls.update();
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  // Cahaya: ambient dan directional, keduanya diatur oleh panel cahaya
+  const cahayaSekitar = new THREE.AmbientLight(0xffffff, 0.45);
+  scene.add(cahayaSekitar);
+
   const matahari = new THREE.DirectionalLight(0xffffff, 1);
   matahari.position.set(5, 12, 8);
   matahari.castShadow = true;
   scene.add(matahari);
 
+  const inputIntensitas = document.getElementById('intensitas');
+  const nilaiIntensitas = document.getElementById('nilai-intensitas');
+  const inputWarna = document.getElementById('warna-cahaya');
+
+  // Intensitas ambient dibuat setengah dari lampu utama supaya tetap seimbang
+  function terapkanCahaya() {
+    const k = parseFloat(inputIntensitas.value);
+    matahari.intensity = k;
+    cahayaSekitar.intensity = k * 0.45;
+    nilaiIntensitas.textContent = k.toFixed(2);
+  }
+
+  inputIntensitas.addEventListener('input', terapkanCahaya);
+
+  inputWarna.addEventListener('input', () => {
+    const warna = new THREE.Color(inputWarna.value);
+    matahari.color.copy(warna);
+    cahayaSekitar.color.copy(warna);
+  });
+
   scene.add(buatLantai());
   scene.add(buatDinding());
 
-<<<<<<< HEAD
-=======
-  // Benda yang bisa dipilih dengan klik
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   const rak = buatRakBuku();
   const mejaBaca = buatMejaBaca();
   const lampu = buatLampuMeja();
@@ -131,19 +160,14 @@
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   const info = document.getElementById('info');
-<<<<<<< HEAD
   const kontrol = document.getElementById('kontrol');
   let terpilih = null;
-=======
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
   let kotakSorot = null;
 
   function pilih(obj) {
     hapusPilihan();
-<<<<<<< HEAD
     terpilih = obj;
 
-    // Simpan kondisi awal sekali saja, dipakai oleh tombol reset
     if (!obj.userData.awal) {
       obj.userData.awal = {
         posisi: obj.position.clone(),
@@ -155,10 +179,6 @@
     kotakSorot = new THREE.BoxHelper(obj, 0xffd54f);
     scene.add(kotakSorot);
     kontrol.style.display = 'flex';
-=======
-    kotakSorot = new THREE.BoxHelper(obj, 0xffd54f);
-    scene.add(kotakSorot);
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     info.textContent = 'Dipilih: ' + obj.name;
   }
 
@@ -169,15 +189,11 @@
       kotakSorot.material.dispose();
       kotakSorot = null;
     }
-<<<<<<< HEAD
     terpilih = null;
     kontrol.style.display = 'none';
-=======
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     info.textContent = 'Klik benda untuk memilih';
   }
 
-  // Dibedakan dari drag: kalau mouse bergeser lebih dari 5 px, berarti sedang memutar kamera
   let mulaiX = 0, mulaiY = 0;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     mulaiX = e.clientX;
@@ -197,10 +213,6 @@
       return;
     }
 
-<<<<<<< HEAD
-=======
-    // Naik ke induk sampai ketemu benda utama, misalnya klik kursi akan memilih Meja Baca
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
     let obj = hasil[0].object;
     while (obj && !daftarPilih.includes(obj)) {
       obj = obj.parent;
@@ -208,8 +220,6 @@
     if (obj) pilih(obj);
   });
 
-<<<<<<< HEAD
-  // Transformasi benda yang sedang dipilih
   const LANGKAH = 0.5;
   const PUTAR = Math.PI / 12;
   const FAKTOR_SKALA = 1.1;
@@ -249,9 +259,6 @@
     });
   });
 
-=======
->>>>>>> cb937e571f8d54bb33c809270e3955454947096f
-  // Sudut pandang tetap
   const sudut = {
     depan: { posisi: new THREE.Vector3(0, 3, 16), target: new THREE.Vector3(0, 2, 0) },
     atas:  { posisi: new THREE.Vector3(0, 25, 0.01), target: new THREE.Vector3(0, 0, 0) },
@@ -283,7 +290,6 @@
       }
     }
 
-    // Kotak sorot ikut bergerak saat benda dipindah, diputar, atau diskalakan
     if (kotakSorot) kotakSorot.update();
 
     controls.update();
